@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Women’s Day 💐</title>
+
+<style>
+body {
+    background: linear-gradient(135deg, #ffe4ec, #fddde6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    overflow: hidden;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+}
+
+.container {
+    background: white;
+    padding: 30px;
+    border-radius: 25px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    text-align: center;
+    width: 360px;
+    position: relative;
+    z-index: 2;
+    animation: fadeIn 1s ease;
+}
+
+img { width: 240px; border-radius: 15px; }
+
+.buttons {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+
+button {
+    padding: 10px 25px;
+    font-size: 1.1rem;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover { transform: scale(1.1); }
+
+#yesBtn { background:#ff69b4; color:white; }
+#noBtn  { background:#f8a5c2; color:white; }
+
+.backBtn {
+    margin-top: 15px;
+    background:#ccc;
+    color:#333;
+}
+
+/* floating hearts */
+.heart {
+    position: fixed;
+    bottom: -20px;
+    font-size: 20px;
+    animation: floatUp 6s linear infinite;
+    opacity: 0.7;
+    z-index: 1;
+}
+
+@keyframes floatUp {
+    to { transform: translateY(-110vh); opacity: 0; }
+}
+
+@keyframes fadeIn {
+    from { opacity:0; transform:translateY(20px); }
+    to   { opacity:1; transform:translateY(0); }
+}
+
+/* confetti */
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 3;
+}
+
+/* SIDE RING (hidden initially) */
+#ring {
+    position: fixed;
+    bottom: -150px;
+    right: 20px;
+    width: 80px;
+    transform: scale(0);
+    transition: all 0.8s ease;
+    z-index: 4;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="confetti"></canvas>
+<img id="ring" src="ring.jpg" alt="Ring">
+
+<div class="container" id="mainCard"></div>
+
+<audio id="bgMusic" loop>
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const card = document.getElementById('mainCard');
+const ring = document.getElementById('ring');
+const music = document.getElementById('bgMusic');
+
+/* ---------- MAIN SCREEN FUNCTION ---------- */
+function showMain() {
+    ring.style.transform = "scale(0)";
+    ring.style.bottom = "-150px";
+
+    card.innerHTML = `
+        <img src="panda1.gif">
+        <h1>Happy Women’s Day 💐</h1>
+        <p>To the strongest, kindest, and most beautiful soul in my life…</p>
+        <div class="buttons">
+            <button id="yesBtn">You are truly special ❤️</button>
+            <button id="noBtn">More love for you 💗</button>
+        </div>
+    `;
+
+    document.getElementById("yesBtn").onclick = showLove;
+    document.getElementById("noBtn").onclick = showRingScreen;
+}
+
+/* ---------- YES FLOW ---------- */
+function showLove() {
+    card.innerHTML = `
+        <img src="panda2.gif">
+        <h1>Thank You for Everything 💖</h1>
+        <p>Your love, strength, and care make this world beautiful.</p>
+        <p>Happy Women’s Day 🌸</p>
+    `;
+
+    showRingSide();
+    startConfetti();
+}
+
+/* ---------- RING SCREEN FLOW ---------- */
+function showRingScreen() {
+    card.innerHTML = `
+        <img src="ring.jpeg">
+        <h1>All my love for you 💍</h1>
+        <p>You deserve all the happiness in the world.</p>
+        <button class="backBtn" onclick="showMain()">⬅ Back</button>
+    `;
+
+    showRingSide();
+}
+
+/* ---------- RING SIDE ANIMATION ---------- 
+function showRingSide() {
+    ring.style.bottom = "30px";
+    ring.style.transform = "scale(1)";
+}
+*/
+/* ---------- HEARTS ---------- */
+function createHeart() {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.textContent = "💗";
+    h.style.left = Math.random() * innerWidth + "px";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 7000);
+}
+setInterval(createHeart, 500);
+
+/* ---------- CONFETTI ---------- */
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+let confetti = [];
+
+function startConfetti() {
+    for (let i = 0; i < 150; i++) {
+        confetti.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * -canvas.height,
+            r: Math.random() * 6 + 2,
+            d: Math.random() * 5 + 2
+        });
+    }
+
+    setInterval(() => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#ff69b4";
+
+        confetti.forEach(c => {
+            ctx.beginPath();
+            ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+            ctx.fill();
+            c.y += c.d;
+            if (c.y > canvas.height) c.y = -10;
+        });
+    }, 20);
+}
+
+/* ---------- MUSIC ---------- */
+window.addEventListener("click", () => {
+    music.play().catch(() => {});
+}, { once: true });
+
+/* ---------- INIT ---------- */
+showMain();
+</script>
+
+</body>
+</html>
